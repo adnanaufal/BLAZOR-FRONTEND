@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InventoryHub - Optimized Full-Stack Inventory Manager</title>
+  <meta name="description" content="A premium, full-stack inventory management system featuring real-time data sync, debounced search filtering, input validation, and speed optimizations.">
+  
+  <!-- Font and Icon Assets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glow Accents -->
+  <div class="glow-bg-1"></div>
+  <div class="glow-bg-2"></div>
+
+  <!-- Notification Banner -->
+  <div id="toast-notification" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-content">
+      <i id="toast-icon" class="fas fa-info-circle"></i>
+      <span id="toast-message">Message text goes here</span>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Main Header -->
+    <header class="app-header glass">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fas fa-cubes"></i>
+        </div>
+        <div>
+          <h1>InventoryHub</h1>
+          <p class="tagline">Optimized Full-Stack Warehouse Analytics</p>
+        </div>
+      </div>
+      <div class="user-profile">
+        <div class="user-avatar">
+          <i class="fas fa-user-tie"></i>
+        </div>
+        <div class="user-details">
+          <span class="user-name">Manager Account</span>
+          <span class="user-role">Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Metrics Summary Section -->
+    <section class="metrics-grid" aria-label="Inventory Metrics">
+      <div class="metric-card glass card-blue">
+        <div class="metric-icon">
+          <i class="fas fa-boxes-stacked"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Total Unique Items</span>
+          <h2 id="stat-total-items" class="metric-value">0</h2>
+        </div>
+      </div>
+
+      <div class="metric-card glass card-yellow" id="metric-low-stock-card">
+        <div class="metric-icon">
+          <i class="fas fa-triangle-exclamation"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Low Stock Alerts</span>
+          <h2 id="stat-low-stock" class="metric-value">0</h2>
+        </div>
+      </div>
+
+      <div class="metric-card glass card-green">
+        <div class="metric-icon">
+          <i class="fas fa-dollar-sign"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Total Asset Value</span>
+          <h2 id="stat-total-value" class="metric-value">$0.00</h2>
+        </div>
+      </div>
+
+      <div class="metric-card glass card-purple">
+        <div class="metric-icon">
+          <i class="fas fa-clock-rotate-left"></i>
+        </div>
+        <div class="metric-info">
+          <span class="metric-label">Logged Movements</span>
+          <h2 id="stat-total-tx" class="metric-value">0</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Layout -->
+    <main class="workspace-layout">
+      
+      <!-- Primary Data Management Panel -->
+      <section class="data-panel glass" aria-labelledby="inventory-table-title">
+        <div class="panel-header">
+          <h2 id="inventory-table-title"><i class="fas fa-table-list me-2"></i>Stock Inventory</h2>
+          
+          <button id="btn-open-add-modal" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Add New Product
+          </button>
+        </div>
+
+        <!-- Filters and Searching Controls -->
+        <div class="filter-controls">
+          <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="filter-search" placeholder="Search product name or SKU..." aria-label="Search items">
+            <span id="search-spinner" class="spinner-inline hidden"></span>
+          </div>
+
+          <div class="selectors-wrapper">
+            <select id="filter-category" aria-label="Filter by Category">
+              <option value="">All Categories</option>
+            </select>
+
+            <button id="btn-toggle-lowstock" class="btn btn-outline" aria-pressed="false">
+              <i class="fas fa-warning me-1"></i> Low Stock Only
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory List Container -->
+        <div class="table-container">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th id="th-name" class="sortable active" data-sort="name">
+                  Product Name <i class="fas fa-sort-alpha-down sort-icon"></i>
+                </th>
+                <th id="th-sku" class="sortable" data-sort="sku">
+                  SKU <i class="fas fa-sort sort-icon"></i>
+                </th>
+                <th id="th-category" class="sortable" data-sort="category">
+                  Category <i class="fas fa-sort sort-icon"></i>
+                </th>
+                <th id="th-price" class="sortable numeric" data-sort="price">
+                  Price <i class="fas fa-sort sort-icon"></i>
+                </th>
+                <th id="th-quantity" class="sortable numeric" data-sort="quantity">
+                  Stock Level <i class="fas fa-sort sort-icon"></i>
+                </th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody">
+              <!-- Rendered via JavaScript -->
+              <tr>
+                <td colspan="7" class="text-center py-5">
+                  <div class="loading-state">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p class="mt-2">Connecting to Backend API...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-area">
+          <div class="pagination-info">
+            Showing <span id="pag-start">0</span> - <span id="pag-end">0</span> of <span id="pag-total">0</span> items
+          </div>
+          <div class="pagination-buttons">
+            <button id="btn-pag-prev" class="btn-icon" aria-label="Previous Page"><i class="fas fa-chevron-left"></i></button>
+            <div id="pag-numbers" class="page-numbers-container">
+              <!-- Rendered dynamically -->
+            </div>
+            <button id="btn-pag-next" class="btn-icon" aria-label="Next Page"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="pagination-limit">
+            <select id="pag-limit" aria-label="Items per page">
+              <option value="5">5 per page</option>
+              <option value="10" selected>10 per page</option>
+              <option value="20">20 per page</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sidebar Controls and Activity Feed -->
+      <aside class="side-panel">
+        
+        <!-- Category Management Widget -->
+        <section class="sidebar-widget glass" aria-labelledby="cat-widget-title">
+          <h3 id="cat-widget-title"><i class="fas fa-tags me-2"></i>Add Category</h3>
+          <form id="form-add-category" class="add-cat-form">
+            <div class="form-group mb-0">
+              <div class="input-action-group">
+                <input type="text" id="cat-new-name" placeholder="Category name..." required aria-label="New Category Name">
+                <button type="submit" class="btn btn-primary btn-square" aria-label="Save Category">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+              <div id="cat-error" class="validation-message mt-1 hidden">Error message</div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Transaction Feed -->
+        <section class="sidebar-widget glass flex-fill d-flex flex-column overflow-hidden" aria-labelledby="activity-widget-title">
+          <h3 id="activity-widget-title"><i class="fas fa-history me-2"></i>Recent Movements</h3>
+          <div id="activity-list" class="activity-feed-container flex-fill overflow-auto">
+            <!-- Rendered dynamically -->
+            <p class="text-muted text-center py-4">No recent activity logged.</p>
+          </div>
+        </section>
+        
+      </aside>
+
+    </main>
+  </div>
+
+  /* ==========================================
+     DIALOG MODALS
+     ========================================== */
+
+  <!-- Add / Edit Item Modal -->
+  <div id="modal-item" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 id="modal-item-title">Add New Product</h3>
+        <button class="btn-close-modal" aria-label="Close dialog"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="form-item" novalidate>
+        <input type="hidden" id="item-id">
+        
+        <!-- Error Banner inside form -->
+        <div id="modal-item-errors" class="alert alert-danger hidden">
+          <strong>Validation Errors:</strong>
+          <ul id="modal-item-errors-list"></ul>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group col-span-2">
+            <label for="item-name" class="form-label required">Product Name</label>
+            <input type="text" id="item-name" class="form-input" placeholder="e.g. Ergonomic Keyboard" required>
+            <div class="validation-message hidden">Name is required.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="item-sku" class="form-label">SKU Code</label>
+            <input type="text" id="item-sku" class="form-input" placeholder="e.g. PROD-KB-123 (Auto if empty)">
+            <div class="validation-message hidden">SKU is already in use.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="item-category" class="form-label required">Category</label>
+            <select id="item-category" class="form-input" required>
+              <!-- Populated dynamically -->
+            </select>
+            <div class="validation-message hidden">Category must be selected.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="item-price" class="form-label required">Price ($)</label>
+            <input type="number" id="item-price" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+            <div class="validation-message hidden">Price must be greater than $0.</div>
+          </div>
+
+          <div class="form-group" id="qty-form-group">
+            <label for="item-quantity" class="form-label required">Starting Stock</label>
+            <input type="number" id="item-quantity" class="form-input" placeholder="0" min="0" step="1" required>
+            <div class="validation-message hidden">Starting stock must be 0 or more.</div>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label for="item-minstock" class="form-label required">Min Stock Threshold (Low stock warning level)</label>
+            <input type="number" id="item-minstock" class="form-input" placeholder="5" min="0" step="1" required>
+            <div class="validation-message hidden">Minimum stock must be 0 or more.</div>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label for="item-notes" class="form-label">Additional Notes</label>
+            <textarea id="item-notes" class="form-input" placeholder="Optional details..." rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-close-modal">Cancel</button>
+          <button type="submit" id="btn-save-item" class="btn btn-primary">
+            <span class="btn-text">Save Product</span>
+            <span class="btn-spinner hidden"><i class="fas fa-circle-notch fa-spin"></i></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stock Movement Adjustment Modal -->
+  <div id="modal-movement" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-movement-title">
+    <div class="modal-card glass modal-small">
+      <div class="modal-header">
+        <h3 id="modal-movement-title">Adjust Stock</h3>
+        <button class="btn-close-modal" aria-label="Close dialog"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="form-movement" novalidate>
+        <input type="hidden" id="movement-item-id">
+        
+        <div id="modal-movement-errors" class="alert alert-danger hidden">
+          <strong>Error:</strong>
+          <span id="modal-movement-error-text">Message</span>
+        </div>
+
+        <div class="adjustment-summary mb-3">
+          <strong>Product:</strong> <span id="movement-item-name">Loading...</span><br>
+          <strong>Current Stock:</strong> <span id="movement-item-qty">0</span> units
+        </div>
+
+        <div class="form-group">
+          <label for="movement-type" class="form-label required">Action Type</label>
+          <select id="movement-type" class="form-input" required>
+            <option value="Stock In">Stock In (+ Increase Stock)</option>
+            <option value="Stock Out">Stock Out (- Decrease Stock)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="movement-quantity" class="form-label required">Quantity</label>
+          <input type="number" id="movement-quantity" class="form-input" placeholder="1" min="1" step="1" required>
+          <div class="validation-message hidden">Quantity must be a positive integer greater than 0.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="movement-notes" class="form-label">Reason / Notes</label>
+          <input type="text" id="movement-notes" class="form-input" placeholder="e.g. Received shipment, customer delivery">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-close-modal">Cancel</button>
+          <button type="submit" id="btn-save-movement" class="btn btn-primary">
+            <span class="btn-text">Record Movement</span>
+            <span class="btn-spinner hidden"><i class="fas fa-circle-notch fa-spin"></i></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

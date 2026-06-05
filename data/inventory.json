@@ -1,0 +1,117 @@
+{
+  "categories": [
+    "Electronics",
+    "Furniture",
+    "Office Supplies",
+    "Apparel",
+    "Food & Beverage"
+  ],
+  "items": [
+    {
+      "id": "item_1",
+      "name": "ThinkPad Carbon X1 Nano",
+      "sku": "THINK-X1-NANO",
+      "category": "Electronics",
+      "quantity": 12,
+      "minStock": 5,
+      "price": 1499.99,
+      "lastUpdated": "2026-06-04T12:00:00.000Z",
+      "notes": "Executive laptops. Light and durable."
+    },
+    {
+      "id": "item_2",
+      "name": "Ergonomic Mesh Office Chair",
+      "sku": "CHAIR-ERG-MESH",
+      "category": "Furniture",
+      "quantity": 3,
+      "minStock": 6,
+      "price": 289.50,
+      "lastUpdated": "2026-06-05T01:30:00.000Z",
+      "notes": "High back mesh, lumbar support adjustment. Low stock warning triggered."
+    },
+    {
+      "id": "item_3",
+      "name": "Dual Arm Monitor Mount",
+      "sku": "MOUNT-DUAL-ARM",
+      "category": "Office Supplies",
+      "quantity": 25,
+      "minStock": 8,
+      "price": 85.00,
+      "lastUpdated": "2026-06-02T08:45:00.000Z",
+      "notes": "Fits up to 27 inch monitors."
+    },
+    {
+      "id": "item_4",
+      "name": "Ultra-Wide Curved Monitor 34\"",
+      "sku": "MONITOR-34-UW",
+      "category": "Electronics",
+      "quantity": 8,
+      "minStock": 4,
+      "price": 449.00,
+      "lastUpdated": "2026-06-04T15:20:00.000Z",
+      "notes": "144Hz Refresh rate, IPS display."
+    },
+    {
+      "id": "item_5",
+      "name": "Mechanical Keyboard (Red Switches)",
+      "sku": "KEY-MECH-RED",
+      "category": "Electronics",
+      "quantity": 1,
+      "minStock": 10,
+      "price": 120.00,
+      "lastUpdated": "2026-06-05T02:00:00.000Z",
+      "notes": "Hot swappable layout. Critical low stock!"
+    },
+    {
+      "id": "item_6",
+      "name": "Corporate Polo Shirt (Black - XL)",
+      "sku": "APPAREL-POLO-XL",
+      "category": "Apparel",
+      "quantity": 50,
+      "minStock": 15,
+      "price": 25.00,
+      "lastUpdated": "2026-05-28T10:00:00.000Z",
+      "notes": "Company logo embroidered on front."
+    },
+    {
+      "id": "item_7",
+      "name": "Dark Roast Coffee Beans 1kg",
+      "sku": "FOOD-COFFEE-1KG",
+      "category": "Food & Beverage",
+      "quantity": 30,
+      "minStock": 10,
+      "price": 18.99,
+      "lastUpdated": "2026-06-03T11:10:00.000Z",
+      "notes": "Premium arabica beans for breakroom espresso machine."
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_1",
+      "itemId": "item_1",
+      "itemName": "ThinkPad Carbon X1 Nano",
+      "type": "Stock In",
+      "quantity": 10,
+      "timestamp": "2026-06-04T12:00:00.000Z",
+      "notes": "Initial procurement batch"
+    },
+    {
+      "id": "tx_2",
+      "itemId": "item_2",
+      "itemName": "Ergonomic Mesh Office Chair",
+      "type": "Stock Out",
+      "quantity": 4,
+      "timestamp": "2026-06-05T01:30:00.000Z",
+      "notes": "Dispatched to newly hired team members"
+    },
+    {
+      "id": "tx_3",
+      "itemId": "item_5",
+      "itemName": "Mechanical Keyboard (Red Switches)",
+      "type": "Stock Out",
+      "quantity": 9,
+      "timestamp": "2026-06-05T02:00:00.000Z",
+      "notes": "Distributed to development department"
+    }
+  ]
+}
